@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Workspace Dark & Sheet Row Focus
 // @namespace    https://github.com/takahiro-o8/workspace-dark
-// @version      0.1.3
+// @version      0.1.4
 // @description  Gmail・Google スプレッドシート・ドキュメント・スライドのダークグレーテーマと、スプレッドシート選択行の強調表示
 // @author       takahiro-o8
 // @match        https://mail.google.com/*
@@ -718,17 +718,21 @@
     color: ${PALETTE.textPrimary} !important;
   }
   html[data-wd-dark="on"] ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
-    background-color: ${PALETTE.bgBase};
+    width: 10px !important;
+    height: 10px !important;
+    background-color: ${PALETTE.bgBase} !important;
+  }
+  html[data-wd-dark="on"] ::-webkit-scrollbar-track,
+  html[data-wd-dark="on"] ::-webkit-scrollbar-corner {
+    background-color: ${PALETTE.bgBase} !important;
   }
   html[data-wd-dark="on"] ::-webkit-scrollbar-thumb {
-    background-color: #3c4049;
-    border-radius: 6px;
-    border: 2px solid ${PALETTE.bgBase};
+    background-color: #3c4049 !important;
+    border-radius: 6px !important;
+    border: 2px solid ${PALETTE.bgBase} !important;
   }
   html[data-wd-dark="on"] ::-webkit-scrollbar-thumb:hover {
-    background-color: #4f5561;
+    background-color: #4f5561 !important;
   }
 }
 
@@ -899,15 +903,18 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
   html[data-wd-dark="on"] #docs-toolbar-wrapper .goog-toolbar-menu-button-inner-box svg,
   html[data-wd-dark="on"] .docs-gm .docs-icon-img-container .docs-icon-img,
   html[data-wd-dark="on"] .companion-collapser-button-container svg,
-  html[data-wd-dark="on"] #docs-header .docs-icon-img,
-  html[data-wd-dark="on"] #docs-titlebar-share-client-button svg,
-  html[data-wd-dark="on"] #docs-titlebar-share-client-button .docs-icon-img,
-  html[data-wd-dark="on"] .docs-titlebar-share-client-button svg,
-  html[data-wd-dark="on"] .docs-titlebar-share-client-button .docs-icon-img,
-  html[data-wd-dark="on"] .docs-titlebar-buttons .docs-icon-img,
   html[data-wd-dark="on"] #docs-toolbar-wrapper .ita-kd-img,
   html[data-wd-dark="on"] #docs-toolbar-wrapper .ita-kd-icon-button span {
+    background-color: transparent !important;
     filter: brightness(0) invert(0.88) !important;
+  }
+  /* 共有ボタンの文字と地球アイコンを明るくする */
+  html[data-wd-dark="on"] #docs-titlebar-share-client-button,
+  html[data-wd-dark="on"] #docs-titlebar-share-client-button *,
+  html[data-wd-dark="on"] .docs-titlebar-share-client-button,
+  html[data-wd-dark="on"] .docs-titlebar-share-client-button * {
+    color: ${PALETTE.textPrimary} !important;
+    fill: ${PALETTE.textPrimary} !important;
   }
   html[data-wd-dark="on"] .goog-colormenubutton-indicator,
   html[data-wd-dark="on"] [class*="color-indicator"],
@@ -976,9 +983,16 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
 
   const SHEETS_CSS = `
 @media screen {
-  /* 数式バー・名前ボックス（外枠・ドロップダウン矢印含む） */
+  /* 数式バー・名前ボックス（外側テーブル・ラッパー含む） */
   html[data-wd-dark="on"] #formula-bar,
   html[data-wd-dark="on"] #formula-bar-wrapper,
+  html[data-wd-dark="on"] #formula-bar-container,
+  html[data-wd-dark="on"] #formula-bar-dragger,
+  html[data-wd-dark="on"] .waffle-formula-bar,
+  html[data-wd-dark="on"] .formula-bar-container,
+  html[data-wd-dark="on"] #docs-chrome table,
+  html[data-wd-dark="on"] #docs-chrome tr,
+  html[data-wd-dark="on"] #docs-chrome td,
   html[data-wd-dark="on"] #t-formula-bar-input-container,
   html[data-wd-dark="on"] .formula-bar-separator,
   html[data-wd-dark="on"] #t-name-box-wrapper,
@@ -1039,6 +1053,14 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
   html[data-wd-dark="on"] .native-scrollbar > div {
     background-color: ${PALETTE.bgBase} !important;
     color-scheme: dark !important;
+  }
+  html[data-wd-dark="on"] .native-scrollbar::-webkit-scrollbar,
+  html[data-wd-dark="on"] .native-scrollbar::-webkit-scrollbar-track,
+  html[data-wd-dark="on"] .native-scrollbar::-webkit-scrollbar-corner {
+    background-color: ${PALETTE.bgBase} !important;
+  }
+  html[data-wd-dark="on"] .native-scrollbar::-webkit-scrollbar-thumb {
+    background-color: #3c4049 !important;
   }
   html[data-wd-dark="on"] .docs-sheet-tab {
     background-color: ${PALETTE.bgSurface} !important;
@@ -1338,13 +1360,13 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
     color: ${PALETTE.textSecondary} !important;
     border-left-color: #4a505c !important;
   }
-  html[data-wd-dark="on"] .ajR,
-  html[data-wd-dark="on"] .ajT {
+  html[data-wd-dark="on"] .ajR {
     background-color: ${PALETTE.bgElevated} !important;
     border-color: ${PALETTE.border} !important;
   }
   html[data-wd-dark="on"] .ajR img,
   html[data-wd-dark="on"] .ajT {
+    background-color: transparent !important;
     filter: brightness(0) invert(0.85) !important;
   }
 
@@ -1395,7 +1417,7 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
     background-color: ${PALETTE.bgElevated} !important;
     color: ${PALETTE.textPrimary} !important;
   }
-  /* 返信・作成欄の送信ボタン・下部ツールバーアイコン */
+  /* 返信・作成欄の送信ボタン・下部ツールバーアイコン（背景付き親コンテナにはfilterをかけない） */
   html[data-wd-dark="on"] .btC .T-I-atl,
   html[data-wd-dark="on"] .T-I.J-J5-Ji.aoO {
     background-color: #2b4c7e !important;
@@ -1403,10 +1425,10 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
     border-color: #3d649e !important;
   }
   html[data-wd-dark="on"] .btC .aaA,
-  html[data-wd-dark="on"] .btC .wG,
   html[data-wd-dark="on"] .btC .og,
-  html[data-wd-dark="on"] .btC .a8X,
-  html[data-wd-dark="on"] .btC .J-Z-I,
+  html[data-wd-dark="on"] .btC .wG .J-Z-I-J6-H,
+  html[data-wd-dark="on"] .btC .a8X [role="button"]::before,
+  html[data-wd-dark="on"] .btC .a8X .aaA,
   html[data-wd-dark="on"] .btC svg,
   html[data-wd-dark="on"] .aDh .aaA,
   html[data-wd-dark="on"] .aDh .og,
@@ -1416,6 +1438,7 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
   html[data-wd-dark="on"] .gU svg,
   html[data-wd-dark="on"] .M9 .gK .J-JN-M-I-Jm,
   html[data-wd-dark="on"] .M9 .J-JN-M-I-JG {
+    background-color: transparent !important;
     filter: brightness(0) invert(0.86) !important;
   }
 
@@ -1740,7 +1763,7 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
       );
     } else {
       candidates = document.querySelectorAll(
-        '#docs-chrome button, #docs-chrome [role="button"], #docs-chrome [role="combobox"], #docs-chrome [role="listbox"], #docs-chrome [role="toolbar"] *, #formula-bar *, #formula-bar-wrapper *, #waffle-grid-container > div, #waffle-grid-container .native-scrollbar, #waffle-grid-container .native-scrollbar *, #docs-editor-container button, #docs-editor-container [role="button"], #docs-editor-container [role="toolbar"], #docs-editor-container [role="toolbar"] *, #docs-editor-container [role="region"], #docs-editor-container [role="complementary"], .companion-collapser-button-container, .companion-collapser-button-container *, .docs-companion-app-switcher-container, .docs-companion-app-switcher-container *, #t-name-box-wrapper *, .left-sidebar-container *'
+        '#docs-chrome > div, #docs-chrome table, #docs-chrome tr, #docs-chrome td, #docs-chrome button, #docs-chrome [role="button"], #docs-chrome [role="combobox"], #docs-chrome [role="listbox"], #docs-chrome [role="toolbar"] *, #formula-bar *, #formula-bar-wrapper *, #waffle-grid-container > div, #waffle-grid-container .native-scrollbar, #waffle-grid-container .native-scrollbar *, #docs-editor-container button, #docs-editor-container [role="button"], #docs-editor-container [role="toolbar"], #docs-editor-container [role="toolbar"] *, #docs-editor-container [role="region"], #docs-editor-container [role="complementary"], .companion-collapser-button-container, .companion-collapser-button-container *, .docs-companion-app-switcher-container, .docs-companion-app-switcher-container *, #t-name-box-wrapper, #t-name-box-wrapper *, .left-sidebar-container *'
       );
     }
 
