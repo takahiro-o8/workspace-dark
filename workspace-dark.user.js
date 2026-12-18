@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Workspace Dark & Sheet Row Focus
 // @namespace    https://github.com/takahiro-o8/workspace-dark
-// @version      0.1.5
+// @version      0.1.6
 // @description  Gmail・Google スプレッドシート・ドキュメント・スライドのダークグレーテーマと、スプレッドシート選択行の強調表示
 // @author       takahiro-o8
 // @match        https://mail.google.com/*
@@ -1489,7 +1489,7 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
     background-color: ${PALETTE.bgHover} !important;
   }
 
-  /* アイコン類（写真・アバター・添付プレビューは保護） */
+  /* アイコン類（背景付きコンテナを避け、アイコン本体のみ明色化） */
   html[data-wd-dark="on"] .asf,
   html[data-wd-dark="on"] .ar8,
   html[data-wd-dark="on"] .ar9,
@@ -1498,8 +1498,44 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
   html[data-wd-dark="on"] .T-I-ax7 .T-I-J3,
   html[data-wd-dark="on"] header[role="banner"] svg,
   html[data-wd-dark="on"] [role="navigation"] .qj,
-  html[data-wd-dark="on"] .G-Ni .T-I-J3 {
+  html[data-wd-dark="on"] [role="navigation"] .n6 .J-Ke::before,
+  html[data-wd-dark="on"] [role="navigation"] .aAu::before,
+  html[data-wd-dark="on"] [role="navigation"] .CL::before,
+  html[data-wd-dark="on"] [role="navigation"] .CJ::before,
+  html[data-wd-dark="on"] [role="navigation"] svg,
+  html[data-wd-dark="on"] .G-Ni .T-I-J3,
+  html[data-wd-dark="on"] .G-asx,
+  html[data-wd-dark="on"] .amI,
+  html[data-wd-dark="on"] .amJ,
+  html[data-wd-dark="on"] .adj,
+  html[data-wd-dark="on"] .amF,
+  html[data-wd-dark="on"] tr.zA .oZ-jc.T-Jo:not(.T-Jo-Jp)::before,
+  html[data-wd-dark="on"] .G-tF .T-Jo:not(.T-Jo-Jp)::before {
+    background-color: transparent !important;
     filter: brightness(0) invert(0.86) !important;
+  }
+
+  /* 受信トレイ行のホバーアクション（アーカイブ・ゴミ箱・未読/既読・スヌーズ） */
+  html[data-wd-dark="on"] tr.zA ul.bqY li.bqX,
+  html[data-wd-dark="on"] tr.zA .bqX {
+    opacity: 0.9 !important;
+  }
+  html[data-wd-dark="on"] tr.zA ul.bqY li.bqX::before,
+  html[data-wd-dark="on"] tr.zA .bqX::before {
+    background-color: transparent !important;
+    filter: brightness(0) invert(0.88) !important;
+    opacity: 0.92 !important;
+  }
+  html[data-wd-dark="on"] tr.zA ul.bqY li.bqX:hover,
+  html[data-wd-dark="on"] tr.zA .bqX:hover {
+    background-color: rgba(255, 255, 255, 0.10) !important;
+    border-radius: 50% !important;
+    opacity: 1 !important;
+  }
+  html[data-wd-dark="on"] tr.zA ul.bqY li.bqX:hover::before,
+  html[data-wd-dark="on"] tr.zA .bqX:hover::before {
+    filter: brightness(0) invert(1) !important;
+    opacity: 1 !important;
   }
 
   /* 画像・ロゴ・動画は原色維持 */
