@@ -11,6 +11,7 @@ const {
   parseCssColor,
   rgbToHsl,
   transformColor,
+  isBrightSurfaceColor,
   hookCanvasPrototype,
   computeSelectionOverlay,
 } = require(scriptPath);
@@ -171,6 +172,22 @@ test('computeSelectionOverlay: 4辺のactive-cell-borderから行帯・列帯を
   // 縦横ともにグリッド外へスクロールアウトした場合は null
   const outOfBoth = [{ left: 1500, top: 900, right: 1620, bottom: 924, width: 120, height: 24 }];
   assert.equal(computeSelectionOverlay(outOfBoth, grid), null);
+});
+
+test('isBrightSurfaceColor: 白・GM3薄青サーフェスのみ検出し、共有ボタンや青ボタンや透明色は除外する', () => {
+  assert.equal(isBrightSurfaceColor('rgb(255, 255, 255)'), true);
+  assert.equal(isBrightSurfaceColor('#f1f3f4'), true);
+  assert.equal(isBrightSurfaceColor('#edf2fa'), true);
+  assert.equal(isBrightSurfaceColor('#f0f4f9'), true);
+  assert.equal(isBrightSurfaceColor('#c2e7ff'), false); // 共有ボタンの水色
+  assert.equal(isBrightSurfaceColor('#0b57d0'), false); // 送信ボタンの青
+  assert.equal(isBrightSurfaceColor('#1f2125'), false); // すでにダーク
+  assert.equal(isBrightSurfaceColor('rgba(255, 255, 255, 0)'), false); // 透明
+});
+
+test('transformColor: 濃いグレー文字もダーク背景上で十分に明るく変換される', () => {
+  const darkGrayText = parseCssColor(transformColor('#595959', 'text'));
+  assert.ok(rgbToHsl(darkGrayText.r, darkGrayText.g, darkGrayText.b).l >= 0.78);
 });
 
 test('静的検証: Trusted Types違反APIを使わず、必須メタデータが揃っている', () => {

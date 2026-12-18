@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Workspace Dark & Sheet Row Focus
 // @namespace    https://github.com/takahiro-o8/workspace-dark
-// @version      0.1.0
+// @version      0.1.1
 // @description  Gmail・Google スプレッドシート・ドキュメント・スライドのダークグレーテーマと、スプレッドシート選択行の強調表示
 // @author       takahiro-o8
 // @match        https://mail.google.com/*
@@ -292,10 +292,10 @@
         if (l <= 0.45) {
           // 黒〜濃灰文字 → 読みやすいオフホワイト〜明灰へ反転
           const t = l / 0.45; // 0(黒)..1(濃灰)
-          result = formatNeutralDark(0.90 - t * 0.22, a);
+          result = formatNeutralDark(0.91 - t * 0.13, a);
         } else if (l < 0.72) {
           // 中間グレー文字（プレースホルダ等）→ 暗背景上で視認できる明るさへ
-          result = formatNeutralDark(0.66, a);
+          result = formatNeutralDark(0.70, a);
         } else {
           // すでに明るい白系文字（濃い色セル上の白文字など）はそのまま保護
           result = input;
@@ -600,6 +600,18 @@
     };
   }
 
+  /**
+   * 白・極明グレー・Google GM3 の極薄青サーフェス（#edf2fa / #f0f4f9 等）かどうかを判定
+   */
+  function isBrightSurfaceColor(input) {
+    const parsed = parseCssColor(input);
+    if (!parsed || parsed.a <= 0.5) return false;
+    const { h, s, l } = rgbToHsl(parsed.r, parsed.g, parsed.b);
+    if (s <= 0.16 && l >= 0.86) return true;
+    if (h >= 195 && h <= 240 && s <= 0.65 && l >= 0.90) return true;
+    return false;
+  }
+
   // Node.js からの単体テスト用に純粋関数をエクスポート
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
@@ -610,6 +622,7 @@
       rgbToHsl,
       hslToRgb,
       transformColor,
+      isBrightSurfaceColor,
       hookCanvasPrototype,
       computeSelectionOverlay,
     };
@@ -800,6 +813,7 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
   html[data-wd-dark="on"] #docs-toolbar-wrapper {
     background-color: ${PALETTE.bgElevated} !important;
     border-radius: 20px !important;
+    border: 1px solid ${PALETTE.border} !important;
   }
 
   /* タイトル入力欄 */
@@ -813,35 +827,105 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
     border-color: ${PALETTE.accent} !important;
   }
 
-  /* メニュー項目・ツールバーボタン */
-  html[data-wd-dark="on"] .menu-button,
-  html[data-wd-dark="on"] .goog-toolbar-button,
-  html[data-wd-dark="on"] .goog-toolbar-menu-button,
-  html[data-wd-dark="on"] .goog-toolbar-combo-button,
-  html[data-wd-dark="on"] .docs-toolbar-button {
+  /* ツールバー内ボタンの白背景を透明化し、白アイコン・白文字の潰れを解消 */
+  html[data-wd-dark="on"] #docs-toolbar-wrapper .goog-toolbar-button,
+  html[data-wd-dark="on"] #docs-toolbar-wrapper .goog-toolbar-menu-button,
+  html[data-wd-dark="on"] #docs-toolbar-wrapper .goog-toolbar-combo-button,
+  html[data-wd-dark="on"] #docs-toolbar-wrapper .goog-toolbar-select,
+  html[data-wd-dark="on"] #docs-toolbar-wrapper .docs-toolbar-button,
+  html[data-wd-dark="on"] #docs-toolbar-wrapper .goog-toolbar-button-outer-box,
+  html[data-wd-dark="on"] #docs-toolbar-wrapper .goog-toolbar-button-inner-box,
+  html[data-wd-dark="on"] #docs-toolbar-wrapper .goog-toolbar-menu-button-outer-box,
+  html[data-wd-dark="on"] #docs-toolbar-wrapper .goog-toolbar-menu-button-inner-box,
+  html[data-wd-dark="on"] #docs-toolbar-wrapper .goog-toolbar-combo-button-outer-box,
+  html[data-wd-dark="on"] #docs-toolbar-wrapper .goog-toolbar-combo-button-inner-box,
+  html[data-wd-dark="on"] #docs-toolbar-wrapper .goog-toolbar-menu-button-caption,
+  html[data-wd-dark="on"] #docs-toolbar-wrapper .goog-toolbar-menu-button-dropdown,
+  html[data-wd-dark="on"] #docs-toolbar-wrapper .goog-toolbar-combo-button-caption,
+  html[data-wd-dark="on"] #docs-toolbar-wrapper .goog-toolbar-combo-button-dropdown,
+  html[data-wd-dark="on"] #docs-toolbar-wrapper .docs-toolbar-button-label,
+  html[data-wd-dark="on"] #docs-toolbar-wrapper [role="button"],
+  html[data-wd-dark="on"] #docs-toolbar-wrapper [role="combobox"],
+  html[data-wd-dark="on"] #docs-toolbar-wrapper [role="listbox"],
+  html[data-wd-dark="on"] #docs-toolbar-wrapper button,
+  html[data-wd-dark="on"] .docs-main-toolbars .goog-toolbar-button,
+  html[data-wd-dark="on"] .docs-main-toolbars .goog-toolbar-menu-button,
+  html[data-wd-dark="on"] .docs-main-toolbars .goog-toolbar-combo-button {
+    background-color: transparent !important;
+    background-image: none !important;
+    color: ${PALETTE.textPrimary} !important;
+    border-color: ${PALETTE.border} !important;
+  }
+
+  /* ツールバー内のモード切替・折りたたみボタン等 */
+  html[data-wd-dark="on"] #docs-toolbar-mode-switcher,
+  html[data-wd-dark="on"] .docs-toolbar-mode-switcher,
+  html[data-wd-dark="on"] #docs-toolbar-collapse-button,
+  html[data-wd-dark="on"] .companion-collapser-button-container button,
+  html[data-wd-dark="on"] .companion-collapser-button-container [role="button"] {
+    background-color: ${PALETTE.bgElevated} !important;
+    color: ${PALETTE.textPrimary} !important;
+    border-color: ${PALETTE.border} !important;
+  }
+
+  /* メニュー項目・ツールバーボタンのホバー／選択状態 */
+  html[data-wd-dark="on"] .menu-button {
+    background-color: transparent !important;
     color: ${PALETTE.textPrimary} !important;
   }
   html[data-wd-dark="on"] .menu-button:hover,
-  html[data-wd-dark="on"] .goog-toolbar-button-hover,
-  html[data-wd-dark="on"] .goog-toolbar-menu-button-hover,
-  html[data-wd-dark="on"] .goog-toolbar-button-checked,
-  html[data-wd-dark="on"] .goog-toolbar-button-active {
+  html[data-wd-dark="on"] #docs-toolbar-wrapper .goog-toolbar-button-hover,
+  html[data-wd-dark="on"] #docs-toolbar-wrapper .goog-toolbar-menu-button-hover,
+  html[data-wd-dark="on"] #docs-toolbar-wrapper .goog-toolbar-combo-button-hover,
+  html[data-wd-dark="on"] #docs-toolbar-wrapper [role="button"]:hover {
     background-color: ${PALETTE.bgHover} !important;
   }
+  html[data-wd-dark="on"] #docs-toolbar-wrapper .goog-toolbar-button-checked,
+  html[data-wd-dark="on"] #docs-toolbar-wrapper .goog-toolbar-button-active,
+  html[data-wd-dark="on"] #docs-toolbar-wrapper .goog-toolbar-menu-button-open {
+    background-color: ${PALETTE.bgSelected} !important;
+  }
+  html[data-wd-dark="on"] #docs-toolbar-wrapper .goog-toolbar-separator {
+    border-left-color: ${PALETTE.border} !important;
+  }
+  html[data-wd-dark="on"] #docs-toolbar-wrapper .goog-toolbar-button-disabled,
+  html[data-wd-dark="on"] #docs-toolbar-wrapper [aria-disabled="true"] {
+    opacity: 0.42 !important;
+  }
 
-  /* ツールバー内の黒アイコンを見やすく反転（色付きアイコン・スウォッチは除外） */
+  /* ツールバー内の黒アイコンを見やすく反転（色スウォッチ・カラーバーは保護） */
   html[data-wd-dark="on"] .docs-icon-img:not(.docs-icon-color-keep),
   html[data-wd-dark="on"] #docs-toolbar-wrapper .goog-toolbar-button-inner-box svg,
   html[data-wd-dark="on"] #docs-toolbar-wrapper .goog-toolbar-menu-button-inner-box svg,
-  html[data-wd-dark="on"] .docs-gm .docs-icon-img-container .docs-icon-img {
+  html[data-wd-dark="on"] .docs-gm .docs-icon-img-container .docs-icon-img,
+  html[data-wd-dark="on"] .companion-collapser-button-container svg,
+  html[data-wd-dark="on"] #docs-header .docs-icon-img {
     filter: brightness(0) invert(0.88) !important;
   }
+  html[data-wd-dark="on"] .goog-colormenubutton-indicator,
+  html[data-wd-dark="on"] [class*="color-indicator"],
+  html[data-wd-dark="on"] .docs-material-colorpalette-cell,
+  html[data-wd-dark="on"] .goog-palette-cell {
+    filter: none !important;
+  }
+
   /* ツールバー内入力（フォントサイズ・ズーム等） */
   html[data-wd-dark="on"] #docs-toolbar-wrapper input,
   html[data-wd-dark="on"] .goog-toolbar-combo-button-input {
     background-color: ${PALETTE.bgSurface} !important;
     color: ${PALETTE.textPrimary} !important;
     border-color: ${PALETTE.border} !important;
+  }
+
+  /* ルーラー（Docs / Slides 共通：最上位コンテナのみ1回反転して目盛り・数字・青マーカーを維持） */
+  html[data-wd-dark="on"] #kix-ruler,
+  html[data-wd-dark="on"] #kix-vertical-ruler-container,
+  html[data-wd-dark="on"] .kix-vertical-ruler-container,
+  html[data-wd-dark="on"] #sketchy-horizontal-ruler,
+  html[data-wd-dark="on"] #sketchy-vertical-ruler,
+  html[data-wd-dark="on"] .docs-horizontal-ruler,
+  html[data-wd-dark="on"] .docs-vertical-ruler {
+    filter: invert(0.89) hue-rotate(180deg) !important;
   }
 
   /* ドロップダウンメニュー・コンテキストメニュー・ダイアログ */
@@ -885,17 +969,24 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
 
   const SHEETS_CSS = `
 @media screen {
-  /* 数式バー・名前ボックス */
+  /* 数式バー・名前ボックス（右側のドロップダウン矢印含む） */
   html[data-wd-dark="on"] #formula-bar,
   html[data-wd-dark="on"] #t-formula-bar-input-container,
   html[data-wd-dark="on"] .formula-bar-separator,
   html[data-wd-dark="on"] #t-name-box-wrapper,
   html[data-wd-dark="on"] #t-name-box,
+  html[data-wd-dark="on"] #t-name-box-dropdown,
+  html[data-wd-dark="on"] .waffle-name-box-menu-button,
   html[data-wd-dark="on"] .cell-input,
   html[data-wd-dark="on"] .waffle-name-box {
     background-color: ${PALETTE.bgSurface} !important;
     color: ${PALETTE.textPrimary} !important;
     border-color: ${PALETTE.border} !important;
+  }
+  html[data-wd-dark="on"] #t-name-box-wrapper [role="button"],
+  html[data-wd-dark="on"] #t-name-box-wrapper button {
+    background-color: transparent !important;
+    color: ${PALETTE.textPrimary} !important;
   }
   html[data-wd-dark="on"] #t-formula-bar-input,
   html[data-wd-dark="on"] .cell-input[contenteditable="true"] {
@@ -904,9 +995,15 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
     caret-color: ${PALETTE.textPrimary} !important;
   }
 
-  /* グリッド周囲・シートタブバー */
+  /* グリッド周囲・スクロールバー余白・シートタブバー */
   html[data-wd-dark="on"] #waffle-grid-container,
   html[data-wd-dark="on"] .grid-container,
+  html[data-wd-dark="on"] .native-scrollbar,
+  html[data-wd-dark="on"] .native-scrollbar-ltr,
+  html[data-wd-dark="on"] .native-scrollbar-y,
+  html[data-wd-dark="on"] .native-scrollbar-x,
+  html[data-wd-dark="on"] .grid-shim-end-ltr,
+  html[data-wd-dark="on"] .grid-shim-bottom,
   html[data-wd-dark="on"] .grid-bottom-bar,
   html[data-wd-dark="on"] .docs-sheet-container,
   html[data-wd-dark="on"] .docs-sheet-container-bar {
@@ -947,15 +1044,21 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
 
   const DOCS_CSS = `
 @media screen {
-  /* ルーラー・左アウトラインパネル */
-  html[data-wd-dark="on"] #kix-ruler,
-  html[data-wd-dark="on"] .kix-ruler-background,
-  html[data-wd-dark="on"] .kix-ruler-background-inner,
+  /* 左アウトラインパネル・折りたたみ丸ボタン */
   html[data-wd-dark="on"] .kix-outlines-widget,
   html[data-wd-dark="on"] .navigation-widget,
   html[data-wd-dark="on"] .navigation-widget-content,
-  html[data-wd-dark="on"] .left-sidebar-container {
+  html[data-wd-dark="on"] .left-sidebar-container,
+  html[data-wd-dark="on"] .left-sidebar-container-content {
     background-color: ${PALETTE.bgSurface} !important;
+    color: ${PALETTE.textPrimary} !important;
+    border-color: ${PALETTE.border} !important;
+  }
+  html[data-wd-dark="on"] .left-sidebar-container button,
+  html[data-wd-dark="on"] .left-sidebar-container [role="button"],
+  html[data-wd-dark="on"] .outline-refresh-collapsed-button,
+  html[data-wd-dark="on"] .navigation-widget-hat-close-button {
+    background-color: ${PALETTE.bgElevated} !important;
     color: ${PALETTE.textPrimary} !important;
     border-color: ${PALETTE.border} !important;
   }
@@ -980,10 +1083,21 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
 
   const SLIDES_CSS = `
 @media screen {
-  /* 左フィルムストリップ・スピーカーノート・作業領域 */
+  /* スライドショーボタン */
+  html[data-wd-dark="on"] #punch-start-presentation-left,
+  html[data-wd-dark="on"] #punch-start-presentation-right,
+  html[data-wd-dark="on"] .punch-start-presentation-container,
+  html[data-wd-dark="on"] #punch-start-presentation-container {
+    background-color: ${PALETTE.bgElevated} !important;
+    color: ${PALETTE.textPrimary} !important;
+    border-color: ${PALETTE.border} !important;
+  }
+
+  /* 左フィルムストリップ・下部バー・スピーカーノート・作業領域 */
   html[data-wd-dark="on"] #filmstrip,
   html[data-wd-dark="on"] .punch-filmstrip,
   html[data-wd-dark="on"] .punch-filmstrip-scroll,
+  html[data-wd-dark="on"] .punch-filmstrip-controls,
   html[data-wd-dark="on"] #speakernotes-workspace,
   html[data-wd-dark="on"] #speakernotes,
   html[data-wd-dark="on"] .punch-viewer-speakernotes-text-body,
@@ -1039,12 +1153,18 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
     color: ${PALETTE.textSecondary} !important;
   }
 
-  /* 作成ボタン */
+  /* 作成ボタン（アイコンも明るく） */
   html[data-wd-dark="on"] [role="button"][gh="cm"],
   html[data-wd-dark="on"] .T-I-KE {
     background-color: #2b3c54 !important;
     color: #e8f0fe !important;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
+  }
+  html[data-wd-dark="on"] [role="button"][gh="cm"]::before,
+  html[data-wd-dark="on"] .T-I-KE::before,
+  html[data-wd-dark="on"] [role="button"][gh="cm"] svg,
+  html[data-wd-dark="on"] .T-I-KE svg {
+    filter: brightness(0) invert(0.92) !important;
   }
 
   /* メイン領域・受信トレイ一覧 */
@@ -1129,17 +1249,43 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
   html[data-wd-dark="on"] [role="main"] a {
     color: ${PALETTE.accent} !important;
   }
-  /* 引用文 */
+  /* 引用文・省略展開の「...」ボタン */
   html[data-wd-dark="on"] .gmail_quote,
   html[data-wd-dark="on"] blockquote {
     color: ${PALETTE.textSecondary} !important;
     border-left-color: #4a505c !important;
   }
+  html[data-wd-dark="on"] .ajR,
+  html[data-wd-dark="on"] .ajT {
+    background-color: ${PALETTE.bgElevated} !important;
+    border-color: ${PALETTE.border} !important;
+  }
+  html[data-wd-dark="on"] .ajR img,
+  html[data-wd-dark="on"] .ajT {
+    filter: brightness(0) invert(0.85) !important;
+  }
 
-  /* メール作成ウィンドウ・返信エリア */
+  /* メール作成ウィンドウ・返信カード（外枠の白ラッパー含む） */
   html[data-wd-dark="on"] [role="dialog"],
   html[data-wd-dark="on"] .AD,
   html[data-wd-dark="on"] .M9,
+  html[data-wd-dark="on"] .aoP,
+  html[data-wd-dark="on"] .aO7,
+  html[data-wd-dark="on"] .iN,
+  html[data-wd-dark="on"] .Ar.Au,
+  html[data-wd-dark="on"] .ip.iq,
+  html[data-wd-dark="on"] .gA.gt,
+  html[data-wd-dark="on"] .gB,
+  html[data-wd-dark="on"] .adB,
+  html[data-wd-dark="on"] .et,
+  html[data-wd-dark="on"] .aC3,
+  html[data-wd-dark="on"] .aC2,
+  html[data-wd-dark="on"] .HE,
+  html[data-wd-dark="on"] .HM,
+  html[data-wd-dark="on"] .aSt,
+  html[data-wd-dark="on"] .aX,
+  html[data-wd-dark="on"] .az6,
+  html[data-wd-dark="on"] .wO.nr,
   html[data-wd-dark="on"] .Ap,
   html[data-wd-dark="on"] .Am.Al.editable,
   html[data-wd-dark="on"] [role="textbox"][contenteditable="true"],
@@ -1147,16 +1293,48 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
   html[data-wd-dark="on"] .az9,
   html[data-wd-dark="on"] .aoI,
   html[data-wd-dark="on"] .aDh,
+  html[data-wd-dark="on"] .btC,
   html[data-wd-dark="on"] .gU {
     background-color: ${PALETTE.bgElevated} !important;
     color: ${PALETTE.textPrimary} !important;
     border-color: ${PALETTE.border} !important;
     caret-color: ${PALETTE.textPrimary} !important;
   }
+  html[data-wd-dark="on"] .M9,
+  html[data-wd-dark="on"] .ip.iq {
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.45) !important;
+    border: 1px solid ${PALETTE.border} !important;
+  }
   html[data-wd-dark="on"] [role="dialog"] input,
-  html[data-wd-dark="on"] [role="dialog"] textarea {
+  html[data-wd-dark="on"] [role="dialog"] textarea,
+  html[data-wd-dark="on"] .M9 input,
+  html[data-wd-dark="on"] .M9 textarea {
     background-color: ${PALETTE.bgElevated} !important;
     color: ${PALETTE.textPrimary} !important;
+  }
+  /* 返信・作成欄の送信ボタン・下部ツールバーアイコン */
+  html[data-wd-dark="on"] .btC .T-I-atl,
+  html[data-wd-dark="on"] .T-I.J-J5-Ji.aoO {
+    background-color: #2b4c7e !important;
+    color: #e8f0fe !important;
+    border-color: #3d649e !important;
+  }
+  html[data-wd-dark="on"] .btC .aaA,
+  html[data-wd-dark="on"] .btC .wG,
+  html[data-wd-dark="on"] .btC .og,
+  html[data-wd-dark="on"] .btC .a8X,
+  html[data-wd-dark="on"] .btC .J-Z-I,
+  html[data-wd-dark="on"] .btC svg,
+  html[data-wd-dark="on"] .aDh .aaA,
+  html[data-wd-dark="on"] .aDh .og,
+  html[data-wd-dark="on"] .aDh svg,
+  html[data-wd-dark="on"] .gU .aaA,
+  html[data-wd-dark="on"] .gU .og,
+  html[data-wd-dark="on"] .gU svg,
+  html[data-wd-dark="on"] .M9 .gK .J-JN-M-I-Jm,
+  html[data-wd-dark="on"] .M9 .J-JN-M-I-JG,
+  html[data-wd-dark="on"] .M9 .ams {
+    filter: brightness(0) invert(0.86) !important;
   }
 
   /* メニュー・ドロップダウン・ツールバー */
@@ -1313,7 +1491,7 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
 
   function applySlidesSvgDark(enabled) {
     const svgs = document.querySelectorAll(
-      '#workspace svg, .punch-viewer-svgpage svg, .punch-filmstrip-thumbnail-svg svg'
+      '#workspace svg, .punch-viewer-svgpage svg, #filmstrip svg, .punch-filmstrip svg, .punch-filmstrip-thumbnail-svg svg'
     );
     for (const svg of svgs) {
       const elements = svg.querySelectorAll('path, rect, polygon, circle, ellipse, line, polyline, text, tspan');
@@ -1370,6 +1548,91 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
             else el.style.removeProperty('stroke');
             el.removeAttribute('data-wd-orig-stroke');
             el.removeAttribute('data-wd-orig-style-stroke');
+          }
+        }
+      }
+    }
+  }
+
+  /**
+   * 難読化クラス名の GM3 白UI（ツールバー内ボタン・フローティングバー・丸ボタン・Gmail返信枠等）を補正
+   */
+  function applyLightChromePatch(enabled) {
+    if (!enabled) {
+      const patched = document.querySelectorAll('[data-wd-orig-ui-bg], [data-wd-orig-ui-color]');
+      for (const el of patched) {
+        if (el.hasAttribute('data-wd-orig-ui-bg')) {
+          const v = el.getAttribute('data-wd-orig-ui-bg');
+          if (v) el.style.backgroundColor = v;
+          else el.style.removeProperty('background-color');
+          el.removeAttribute('data-wd-orig-ui-bg');
+        }
+        if (el.hasAttribute('data-wd-orig-ui-color')) {
+          const v = el.getAttribute('data-wd-orig-ui-color');
+          if (v) el.style.color = v;
+          else el.style.removeProperty('color');
+          el.removeAttribute('data-wd-orig-ui-color');
+        }
+      }
+      return;
+    }
+
+    const skipSelector =
+      'canvas, svg, img, video, picture, .docs-material-colorpalette, .docs-material-colorpalette *, .goog-palette, .goog-palette *, .goog-colormenubutton-indicator, [class*="color-indicator"], [class*="swatch"], #kix-ruler, #kix-ruler *, #kix-vertical-ruler-container, #kix-vertical-ruler-container *, .kix-vertical-ruler-container, .kix-vertical-ruler-container *, #sketchy-horizontal-ruler, #sketchy-horizontal-ruler *, #sketchy-vertical-ruler, #sketchy-vertical-ruler *, .docs-horizontal-ruler, .docs-horizontal-ruler *, .docs-vertical-ruler, .docs-vertical-ruler *, .punch-viewer-svgpage, .punch-viewer-svgpage *, #wd-toast, #wd-sheet-row-highlight, #wd-sheet-col-highlight';
+
+    let candidates;
+    if (service === 'gmail') {
+      candidates = document.querySelectorAll(
+        '.M9, .M9 *, .aoP, .aoP *, .ip.iq, .ip.iq *, .gA.gt, .gA.gt *, [role="dialog"] *'
+      );
+    } else {
+      candidates = document.querySelectorAll(
+        '#docs-chrome button, #docs-chrome [role="button"], #docs-chrome [role="combobox"], #docs-chrome [role="listbox"], #docs-chrome [role="toolbar"] *, #docs-editor-container button, #docs-editor-container [role="button"], #docs-editor-container [role="toolbar"], #docs-editor-container [role="toolbar"] *, #docs-editor-container [role="region"], #docs-editor-container [role="complementary"], .companion-collapser-button-container, .companion-collapser-button-container *, .docs-companion-app-switcher-container, .docs-companion-app-switcher-container *, #t-name-box-wrapper *, .left-sidebar-container *'
+      );
+    }
+
+    for (const el of candidates) {
+      if (!(el instanceof Element)) continue;
+      if (el.hasAttribute('data-wd-orig-ui-bg')) continue;
+      if (el.matches(skipSelector)) continue;
+      if (service === 'gmail' && el.closest('.a3s')) continue;
+
+      const cs = window.getComputedStyle(el);
+      if (!isBrightSurfaceColor(cs.backgroundColor)) continue;
+
+      el.setAttribute('data-wd-orig-ui-bg', el.style.backgroundColor || '');
+      const insideToolbar = service !== 'gmail' && Boolean(el.closest('#docs-toolbar-wrapper'));
+      const targetBg = insideToolbar ? 'transparent' : PALETTE.bgElevated;
+      el.style.setProperty('background-color', targetBg, 'important');
+
+      const textParsed = parseCssColor(cs.color);
+      if (textParsed) {
+        const textHsl = rgbToHsl(textParsed.r, textParsed.g, textParsed.b);
+        if (textHsl.l <= 0.45) {
+          el.setAttribute('data-wd-orig-ui-color', el.style.color || '');
+          el.style.setProperty('color', PALETTE.textPrimary, 'important');
+        }
+      }
+    }
+
+    // Slides / Docs の右側フローティングバー・下部チップのように role を持たない固定/絶対配置の白い浮きコンテナを補完
+    if (service === 'slides' || service === 'docs') {
+      const floatingRoots = document.querySelectorAll('body > div, #docs-editor-container > div, #workspace-container > div');
+      for (const root of floatingRoots) {
+        if (root.matches(skipSelector) || root.id === 'docs-chrome' || root.id === 'docs-editor') continue;
+        const nodes = [root, ...root.querySelectorAll('div, button, [role="button"]')];
+        for (const el of nodes) {
+          if (el.hasAttribute('data-wd-orig-ui-bg') || el.matches(skipSelector)) continue;
+          const cs = window.getComputedStyle(el);
+          if (!isBrightSurfaceColor(cs.backgroundColor)) continue;
+          const r = el.getBoundingClientRect();
+          if (r.width < 20 || r.height < 20 || r.width > window.innerWidth * 0.85) continue;
+          el.setAttribute('data-wd-orig-ui-bg', el.style.backgroundColor || '');
+          el.style.setProperty('background-color', PALETTE.bgElevated, 'important');
+          const textParsed = parseCssColor(cs.color);
+          if (textParsed && rgbToHsl(textParsed.r, textParsed.g, textParsed.b).l <= 0.45) {
+            el.setAttribute('data-wd-orig-ui-color', el.style.color || '');
+            el.style.setProperty('color', PALETTE.textPrimary, 'important');
           }
         }
       }
@@ -1536,16 +1799,29 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
   }
 
   let domScanTimer = 0;
+  let isApplyingDomPass = false;
+  function runDomColorPass() {
+    if (isApplyingDomPass) return;
+    isApplyingDomPass = true;
+    try {
+      const dark = isDarkActive();
+      if (service === 'gmail') {
+        applyGmailBodyDark(dark);
+      } else if (service === 'slides') {
+        applySlidesSvgDark(dark && settings.slidesContentDark);
+      }
+      applyLightChromePatch(dark);
+    } finally {
+      isApplyingDomPass = false;
+    }
+  }
+
   function scheduleDomColorPass() {
-    if (domScanTimer) return;
+    if (domScanTimer || isApplyingDomPass) return;
     domScanTimer = window.setTimeout(() => {
       domScanTimer = 0;
-      if (service === 'gmail') {
-        applyGmailBodyDark(isDarkActive());
-      } else if (service === 'slides') {
-        applySlidesSvgDark(isDarkActive() && settings.slidesContentDark);
-      }
-    }, 80);
+      runDomColorPass();
+    }, 120);
   }
 
   function triggerCanvasRedraw() {
@@ -1563,11 +1839,8 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
     if (root) {
       root.setAttribute('data-wd-dark', isDarkActive() ? 'on' : 'off');
     }
-    if (service === 'gmail') {
-      applyGmailBodyDark(isDarkActive());
-    } else if (service === 'slides') {
-      applySlidesSvgDark(isDarkActive() && settings.slidesContentDark);
-    } else if (service === 'sheets') {
+    runDomColorPass();
+    if (service === 'sheets') {
       scheduleSheetHighlightUpdate();
     }
     triggerCanvasRedraw();
@@ -1693,20 +1966,21 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
     applyCurrentState();
     initSheetHighlightWatcher();
 
-    if (service === 'gmail' || service === 'slides') {
-      const bodyObserver = new MutationObserver(() => {
-        scheduleDomColorPass();
-      });
-      if (document.body) {
-        bodyObserver.observe(document.body, {
-          subtree: true,
-          childList: true,
-          attributes: service === 'slides',
-          attributeFilter: service === 'slides' ? ['fill', 'stroke', 'style'] : undefined,
-        });
-      }
+    const bodyObserver = new MutationObserver(() => {
       scheduleDomColorPass();
+    });
+    if (document.body) {
+      bodyObserver.observe(document.body, {
+        subtree: true,
+        childList: true,
+        attributes: service === 'slides',
+        attributeFilter: service === 'slides' ? ['fill', 'stroke', 'style'] : undefined,
+      });
     }
+    scheduleDomColorPass();
+    // 初期遅延生成されるツールバー・フローティングバー向けに追従再スキャン
+    window.setTimeout(scheduleDomColorPass, 900);
+    window.setTimeout(scheduleDomColorPass, 2500);
   };
 
   if (document.readyState === 'loading') {
