@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Workspace Dark & Sheet Row Focus
 // @namespace    https://github.com/takahiro-o8/workspace-dark
-// @version      0.1.1
+// @version      0.1.2
 // @description  Gmail・Google スプレッドシート・ドキュメント・スライドのダークグレーテーマと、スプレッドシート選択行の強調表示
 // @author       takahiro-o8
 // @match        https://mail.google.com/*
@@ -899,7 +899,10 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
   html[data-wd-dark="on"] #docs-toolbar-wrapper .goog-toolbar-menu-button-inner-box svg,
   html[data-wd-dark="on"] .docs-gm .docs-icon-img-container .docs-icon-img,
   html[data-wd-dark="on"] .companion-collapser-button-container svg,
-  html[data-wd-dark="on"] #docs-header .docs-icon-img {
+  html[data-wd-dark="on"] #docs-header .docs-icon-img,
+  html[data-wd-dark="on"] #docs-titlebar-share-client-button svg,
+  html[data-wd-dark="on"] #docs-toolbar-wrapper .ita-kd-img,
+  html[data-wd-dark="on"] #docs-toolbar-wrapper .ita-kd-icon-button span {
     filter: brightness(0) invert(0.88) !important;
   }
   html[data-wd-dark="on"] .goog-colormenubutton-indicator,
@@ -969,17 +972,25 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
 
   const SHEETS_CSS = `
 @media screen {
-  /* 数式バー・名前ボックス（右側のドロップダウン矢印含む） */
+  /* 数式バー・名前ボックス（外枠・ドロップダウン矢印含む） */
   html[data-wd-dark="on"] #formula-bar,
+  html[data-wd-dark="on"] #formula-bar-wrapper,
   html[data-wd-dark="on"] #t-formula-bar-input-container,
   html[data-wd-dark="on"] .formula-bar-separator,
   html[data-wd-dark="on"] #t-name-box-wrapper,
+  html[data-wd-dark="on"] #t-name-box-wrapper > div,
   html[data-wd-dark="on"] #t-name-box,
   html[data-wd-dark="on"] #t-name-box-dropdown,
+  html[data-wd-dark="on"] .waffle-name-box-container,
   html[data-wd-dark="on"] .waffle-name-box-menu-button,
   html[data-wd-dark="on"] .cell-input,
   html[data-wd-dark="on"] .waffle-name-box {
     background-color: ${PALETTE.bgSurface} !important;
+    color: ${PALETTE.textPrimary} !important;
+    border-color: ${PALETTE.border} !important;
+  }
+  html[data-wd-dark="on"] #t-name-box-wrapper input {
+    background-color: ${PALETTE.bgElevated} !important;
     color: ${PALETTE.textPrimary} !important;
     border-color: ${PALETTE.border} !important;
   }
@@ -998,11 +1009,13 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
   /* グリッド周囲・スクロールバー余白・シートタブバー */
   html[data-wd-dark="on"] #waffle-grid-container,
   html[data-wd-dark="on"] .grid-container,
+  html[data-wd-dark="on"] .waffle-borderless-embedded-grid-container,
   html[data-wd-dark="on"] .native-scrollbar,
   html[data-wd-dark="on"] .native-scrollbar-ltr,
   html[data-wd-dark="on"] .native-scrollbar-y,
   html[data-wd-dark="on"] .native-scrollbar-x,
   html[data-wd-dark="on"] .grid-shim-end-ltr,
+  html[data-wd-dark="on"] .grid-shim-end-rtl,
   html[data-wd-dark="on"] .grid-shim-bottom,
   html[data-wd-dark="on"] .grid-bottom-bar,
   html[data-wd-dark="on"] .docs-sheet-container,
@@ -1093,19 +1106,34 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
     border-color: ${PALETTE.border} !important;
   }
 
-  /* 左フィルムストリップ・下部バー・スピーカーノート・作業領域 */
+  /* 左フィルムストリップ・下部バー・スピーカーノート・最下端バー */
   html[data-wd-dark="on"] #filmstrip,
   html[data-wd-dark="on"] .punch-filmstrip,
   html[data-wd-dark="on"] .punch-filmstrip-scroll,
   html[data-wd-dark="on"] .punch-filmstrip-controls,
+  html[data-wd-dark="on"] #filmstrip-controls,
   html[data-wd-dark="on"] #speakernotes-workspace,
+  html[data-wd-dark="on"] #speakernotes-dragger,
+  html[data-wd-dark="on"] .punch-speakernotes-dragger,
   html[data-wd-dark="on"] #speakernotes,
   html[data-wd-dark="on"] .punch-viewer-speakernotes-text-body,
+  html[data-wd-dark="on"] .punch-viewer-speakernotes-panel,
+  html[data-wd-dark="on"] #punch-bottom-bar,
   html[data-wd-dark="on"] .punch-theme-sidebar,
   html[data-wd-dark="on"] .punch-sidebar-panel {
     background-color: ${PALETTE.bgSurface} !important;
     color: ${PALETTE.textPrimary} !important;
     border-color: ${PALETTE.border} !important;
+  }
+  html[data-wd-dark="on"] .punch-filmstrip-thumbnail-background,
+  html[data-wd-dark="on"] .punch-filmstrip-thumbnail {
+    background-color: ${PALETTE.bgBase} !important;
+    border-color: ${PALETTE.border} !important;
+  }
+  html[data-wd-dark="on"] .punch-filmstrip-controls svg,
+  html[data-wd-dark="on"] #filmstrip-controls svg,
+  html[data-wd-dark="on"] .punch-filmstrip-controls .docs-icon-img {
+    filter: brightness(0) invert(0.85) !important;
   }
   html[data-wd-dark="on"] .punch-filmstrip-thumbnail-pagenumber {
     color: ${PALETTE.textSecondary} !important;
@@ -1229,7 +1257,7 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
     background-color: ${PALETTE.bgHover} !important;
   }
 
-  /* メール詳細・件名・ヘッダー・本文コンテナ */
+  /* メール詳細・件名・ヘッダー・本文・折りたたみスレッド・ラベルチップ */
   html[data-wd-dark="on"] .h7,
   html[data-wd-dark="on"] .adn,
   html[data-wd-dark="on"] .gs,
@@ -1239,12 +1267,51 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
   html[data-wd-dark="on"] .gD,
   html[data-wd-dark="on"] .go,
   html[data-wd-dark="on"] .g3,
+  html[data-wd-dark="on"] .iA,
+  html[data-wd-dark="on"] .kv,
+  html[data-wd-dark="on"] .kQ,
   html[data-wd-dark="on"] .ii.gt,
   html[data-wd-dark="on"] .a3s {
     background-color: ${PALETTE.bgBase} !important;
     color: ${PALETTE.textPrimary} !important;
     border-color: ${PALETTE.border} !important;
   }
+  /* 折りたたみスレッドのプレビュー文・件数丸バッジ・ラベルチップ */
+  html[data-wd-dark="on"] .iA.g6,
+  html[data-wd-dark="on"] .kv .g2 {
+    color: ${PALETTE.textSecondary} !important;
+  }
+  html[data-wd-dark="on"] .adx,
+  html[data-wd-dark="on"] .hN,
+  html[data-wd-dark="on"] .hO {
+    background-color: ${PALETTE.bgElevated} !important;
+    color: ${PALETTE.textPrimary} !important;
+    border-color: ${PALETTE.border} !important;
+  }
+  /* 下部の「全員に返信 / 返信 / 転送」バー */
+  html[data-wd-dark="on"] .amn,
+  html[data-wd-dark="on"] .nr,
+  html[data-wd-dark="on"] .bkH,
+  html[data-wd-dark="on"] .bkI,
+  html[data-wd-dark="on"] .bkG,
+  html[data-wd-dark="on"] .ams {
+    background-color: ${PALETTE.bgElevated} !important;
+    color: ${PALETTE.textPrimary} !important;
+    border-color: ${PALETTE.border} !important;
+  }
+  html[data-wd-dark="on"] .ams:hover {
+    background-color: ${PALETTE.bgHover} !important;
+  }
+  html[data-wd-dark="on"] .ams::before,
+  html[data-wd-dark="on"] .amn svg,
+  html[data-wd-dark="on"] .ade svg,
+  html[data-wd-dark="on"] .adF svg,
+  html[data-wd-dark="on"] .hB,
+  html[data-wd-dark="on"] .hA,
+  html[data-wd-dark="on"] .T-KT::before {
+    filter: brightness(0) invert(0.85) !important;
+  }
+
   html[data-wd-dark="on"] .a3s a,
   html[data-wd-dark="on"] [role="main"] a {
     color: ${PALETTE.accent} !important;
@@ -1332,8 +1399,7 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
   html[data-wd-dark="on"] .gU .og,
   html[data-wd-dark="on"] .gU svg,
   html[data-wd-dark="on"] .M9 .gK .J-JN-M-I-Jm,
-  html[data-wd-dark="on"] .M9 .J-JN-M-I-JG,
-  html[data-wd-dark="on"] .M9 .ams {
+  html[data-wd-dark="on"] .M9 .J-JN-M-I-JG {
     filter: brightness(0) invert(0.86) !important;
   }
 
@@ -1555,11 +1621,13 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
   }
 
   /**
-   * 難読化クラス名の GM3 白UI（ツールバー内ボタン・フローティングバー・丸ボタン・Gmail返信枠等）を補正
+   * 難読化クラス名の GM3 白UI（ツールバー内ボタン・フローティングバー・Gmail要約カード＆返信バー等）を補正
    */
   function applyLightChromePatch(enabled) {
     if (!enabled) {
-      const patched = document.querySelectorAll('[data-wd-orig-ui-bg], [data-wd-orig-ui-color]');
+      const patched = document.querySelectorAll(
+        '[data-wd-orig-ui-bg], [data-wd-orig-ui-color], [data-wd-orig-ui-filter]'
+      );
       for (const el of patched) {
         if (el.hasAttribute('data-wd-orig-ui-bg')) {
           const v = el.getAttribute('data-wd-orig-ui-bg');
@@ -1573,6 +1641,12 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
           else el.style.removeProperty('color');
           el.removeAttribute('data-wd-orig-ui-color');
         }
+        if (el.hasAttribute('data-wd-orig-ui-filter')) {
+          const v = el.getAttribute('data-wd-orig-ui-filter');
+          if (v) el.style.filter = v;
+          else el.style.removeProperty('filter');
+          el.removeAttribute('data-wd-orig-ui-filter');
+        }
       }
       return;
     }
@@ -1580,14 +1654,77 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
     const skipSelector =
       'canvas, svg, img, video, picture, .docs-material-colorpalette, .docs-material-colorpalette *, .goog-palette, .goog-palette *, .goog-colormenubutton-indicator, [class*="color-indicator"], [class*="swatch"], #kix-ruler, #kix-ruler *, #kix-vertical-ruler-container, #kix-vertical-ruler-container *, .kix-vertical-ruler-container, .kix-vertical-ruler-container *, #sketchy-horizontal-ruler, #sketchy-horizontal-ruler *, #sketchy-vertical-ruler, #sketchy-vertical-ruler *, .docs-horizontal-ruler, .docs-horizontal-ruler *, .docs-vertical-ruler, .docs-vertical-ruler *, .punch-viewer-svgpage, .punch-viewer-svgpage *, #wd-toast, #wd-sheet-row-highlight, #wd-sheet-col-highlight';
 
+    function brightenDescendants(root) {
+      const targets = [
+        root,
+        ...root.querySelectorAll(
+          'span, div, p, li, a, label, button, [role="button"], h1, h2, h3, h4, strong, b, small'
+        ),
+      ];
+      for (const node of targets) {
+        if (node.hasAttribute('data-wd-orig-ui-color')) continue;
+        if (node.matches(skipSelector)) continue;
+        if (service === 'gmail' && node.closest('.a3s')) continue;
+
+        const ncs = window.getComputedStyle(node);
+        // 濃い有彩色ボタン（リマインダー設定など）の内部は元の配色を維持
+        const bgParsed = parseCssColor(ncs.backgroundColor);
+        if (bgParsed && bgParsed.a > 0.5) {
+          const bgHsl = rgbToHsl(bgParsed.r, bgParsed.g, bgParsed.b);
+          if (bgHsl.s > 0.25 && bgHsl.l < 0.78) continue;
+        }
+
+        const cParsed = parseCssColor(ncs.color);
+        if (!cParsed || cParsed.a === 0) continue;
+        const cHsl = rgbToHsl(cParsed.r, cParsed.g, cParsed.b);
+        if (cHsl.s <= 0.18 && cHsl.l <= 0.48) {
+          node.setAttribute('data-wd-orig-ui-color', node.style.color || '');
+          node.style.setProperty('color', PALETTE.textPrimary, 'important');
+        } else if (cHsl.s > 0.18 && cHsl.l < 0.50) {
+          node.setAttribute('data-wd-orig-ui-color', node.style.color || '');
+          node.style.setProperty('color', transformColor(ncs.color, 'text'), 'important');
+        }
+      }
+
+      // 単色の暗い SVG アイコンも明るくする（マルチカラーロゴは保護）
+      const svgs = root.querySelectorAll('svg');
+      for (const svg of svgs) {
+        if (svg.hasAttribute('data-wd-orig-ui-filter')) continue;
+        if (service === 'gmail' && svg.closest('.a3s')) continue;
+        const scs = window.getComputedStyle(svg);
+        const fills = new Set();
+        for (const p of svg.querySelectorAll('path, circle, rect, polygon')) {
+          const f = p.getAttribute('fill');
+          if (f && f !== 'none' && f !== 'currentColor') fills.add(f.toLowerCase());
+        }
+        // 2色以上のカラフルアイコン（Google/PDF/Drive等）は原色維持
+        if (fills.size >= 2) continue;
+        const sampleColor = fills.size === 1 ? [...fills][0] : scs.fill || scs.color;
+        const parsed = parseCssColor(sampleColor);
+        if (parsed && parsed.a > 0.2) {
+          const hsl = rgbToHsl(parsed.r, parsed.g, parsed.b);
+          if (hsl.s <= 0.22 && hsl.l <= 0.48) {
+            svg.setAttribute('data-wd-orig-ui-filter', svg.style.filter || '');
+            svg.style.setProperty('filter', 'brightness(0) invert(0.86)', 'important');
+          }
+        }
+      }
+    }
+
+    function patchBrightElement(el, targetBg) {
+      el.setAttribute('data-wd-orig-ui-bg', el.style.backgroundColor || '');
+      el.style.setProperty('background-color', targetBg, 'important');
+      brightenDescendants(el);
+    }
+
     let candidates;
     if (service === 'gmail') {
       candidates = document.querySelectorAll(
-        '.M9, .M9 *, .aoP, .aoP *, .ip.iq, .ip.iq *, .gA.gt, .gA.gt *, [role="dialog"] *'
+        '[role="main"] div, [role="main"] section, [role="main"] button, [role="main"] [role="button"], [role="main"] span, .M9, .M9 *, .aoP, .aoP *, .ip.iq, .ip.iq *, .gA.gt, .gA.gt *, [role="dialog"] *'
       );
     } else {
       candidates = document.querySelectorAll(
-        '#docs-chrome button, #docs-chrome [role="button"], #docs-chrome [role="combobox"], #docs-chrome [role="listbox"], #docs-chrome [role="toolbar"] *, #docs-editor-container button, #docs-editor-container [role="button"], #docs-editor-container [role="toolbar"], #docs-editor-container [role="toolbar"] *, #docs-editor-container [role="region"], #docs-editor-container [role="complementary"], .companion-collapser-button-container, .companion-collapser-button-container *, .docs-companion-app-switcher-container, .docs-companion-app-switcher-container *, #t-name-box-wrapper *, .left-sidebar-container *'
+        '#docs-chrome button, #docs-chrome [role="button"], #docs-chrome [role="combobox"], #docs-chrome [role="listbox"], #docs-chrome [role="toolbar"] *, #formula-bar *, #waffle-grid-container > div, #docs-editor-container button, #docs-editor-container [role="button"], #docs-editor-container [role="toolbar"], #docs-editor-container [role="toolbar"] *, #docs-editor-container [role="region"], #docs-editor-container [role="complementary"], .companion-collapser-button-container, .companion-collapser-button-container *, .docs-companion-app-switcher-container, .docs-companion-app-switcher-container *, #t-name-box-wrapper *, .left-sidebar-container *'
       );
     }
 
@@ -1595,29 +1732,20 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
       if (!(el instanceof Element)) continue;
       if (el.hasAttribute('data-wd-orig-ui-bg')) continue;
       if (el.matches(skipSelector)) continue;
-      if (service === 'gmail' && el.closest('.a3s')) continue;
+      if (service === 'gmail' && (el.matches('.a3s') || el.closest('.a3s'))) continue;
 
       const cs = window.getComputedStyle(el);
       if (!isBrightSurfaceColor(cs.backgroundColor)) continue;
 
-      el.setAttribute('data-wd-orig-ui-bg', el.style.backgroundColor || '');
       const insideToolbar = service !== 'gmail' && Boolean(el.closest('#docs-toolbar-wrapper'));
-      const targetBg = insideToolbar ? 'transparent' : PALETTE.bgElevated;
-      el.style.setProperty('background-color', targetBg, 'important');
-
-      const textParsed = parseCssColor(cs.color);
-      if (textParsed) {
-        const textHsl = rgbToHsl(textParsed.r, textParsed.g, textParsed.b);
-        if (textHsl.l <= 0.45) {
-          el.setAttribute('data-wd-orig-ui-color', el.style.color || '');
-          el.style.setProperty('color', PALETTE.textPrimary, 'important');
-        }
-      }
+      patchBrightElement(el, insideToolbar ? 'transparent' : PALETTE.bgElevated);
     }
 
-    // Slides / Docs の右側フローティングバー・下部チップのように role を持たない固定/絶対配置の白い浮きコンテナを補完
+    // Slides / Docs の右側フローティングバー・下部チップ・最下端バーを補完
     if (service === 'slides' || service === 'docs') {
-      const floatingRoots = document.querySelectorAll('body > div, #docs-editor-container > div, #workspace-container > div');
+      const floatingRoots = document.querySelectorAll(
+        'body > div, #docs-editor-container > div, #workspace-container > div, #speakernotes-workspace, #filmstrip'
+      );
       for (const root of floatingRoots) {
         if (root.matches(skipSelector) || root.id === 'docs-chrome' || root.id === 'docs-editor') continue;
         const nodes = [root, ...root.querySelectorAll('div, button, [role="button"]')];
@@ -1626,14 +1754,9 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
           const cs = window.getComputedStyle(el);
           if (!isBrightSurfaceColor(cs.backgroundColor)) continue;
           const r = el.getBoundingClientRect();
-          if (r.width < 20 || r.height < 20 || r.width > window.innerWidth * 0.85) continue;
-          el.setAttribute('data-wd-orig-ui-bg', el.style.backgroundColor || '');
-          el.style.setProperty('background-color', PALETTE.bgElevated, 'important');
-          const textParsed = parseCssColor(cs.color);
-          if (textParsed && rgbToHsl(textParsed.r, textParsed.g, textParsed.b).l <= 0.45) {
-            el.setAttribute('data-wd-orig-ui-color', el.style.color || '');
-            el.style.setProperty('color', PALETTE.textPrimary, 'important');
-          }
+          if (r.width < 16 || r.height < 12) continue;
+          if (r.width > window.innerWidth * 0.85 && r.height > 120) continue;
+          patchBrightElement(el, PALETTE.bgElevated);
         }
       }
     }
