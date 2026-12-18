@@ -194,6 +194,7 @@ test('静的検証: Trusted Types違反APIを使わず、必須メタデータ�
   const src = fs.readFileSync(scriptPath, 'utf8');
   assert.ok(!/\binnerHTML\b|\bouterHTML\b|\binsertAdjacentHTML\b|document\.write/.test(src));
   assert.match(src, /\/\/ @run-at\s+document-start/);
+  assert.match(src, /\/\/ @noframes/);
   assert.match(src, /\/\/ @match\s+https:\/\/mail\.google\.com\/\*/);
   assert.match(src, /\/\/ @match\s+https:\/\/docs\.google\.com\/spreadsheets\/\*/);
   assert.match(src, /\/\/ @match\s+https:\/\/docs\.google\.com\/document\/\*/);

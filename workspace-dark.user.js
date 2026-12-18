@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Workspace Dark & Sheet Row Focus
 // @namespace    https://github.com/takahiro-o8/workspace-dark
-// @version      0.1.4
+// @version      0.1.5
 // @description  Gmail・Google スプレッドシート・ドキュメント・スライドのダークグレーテーマと、スプレッドシート選択行の強調表示
 // @author       takahiro-o8
 // @match        https://mail.google.com/*
@@ -9,6 +9,7 @@
 // @match        https://docs.google.com/document/*
 // @match        https://docs.google.com/presentation/*
 // @run-at       document-start
+// @noframes
 // @grant        GM_getValue
 // @grant        GM_setValue
 // @grant        GM_registerMenuCommand
@@ -983,10 +984,16 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
 
   const SHEETS_CSS = `
 @media screen {
-  /* 数式バー・名前ボックス（外側テーブル・ラッパー含む） */
+  /* 数式バー・名前ボックス・要約ボタン（外側テーブル・ラッパー含む） */
   html[data-wd-dark="on"] #formula-bar,
   html[data-wd-dark="on"] #formula-bar-wrapper,
   html[data-wd-dark="on"] #formula-bar-container,
+  html[data-wd-dark="on"] #formula-bar-name-box-wrapper,
+  html[data-wd-dark="on"] .formula-bar-with-name-box-wrapper,
+  html[data-wd-dark="on"] .FormulaBarContainerFormulaBarWrapperWithSummarizeButton,
+  html[data-wd-dark="on"] .FormulaBarContainerSummarizeButtonRight,
+  html[data-wd-dark="on"] .formula-bar-separator-container,
+  html[data-wd-dark="on"] .name-box-menu-separator-container,
   html[data-wd-dark="on"] #formula-bar-dragger,
   html[data-wd-dark="on"] .waffle-formula-bar,
   html[data-wd-dark="on"] .formula-bar-container,
@@ -1008,8 +1015,19 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
     border-color: ${PALETTE.border} !important;
     box-shadow: none !important;
   }
+  html[data-wd-dark="on"] .FormulaBarContainerGeminiSummarizeButton,
+  html[data-wd-dark="on"] .FormulaBarContainerGeminiSummarize {
+    background-color: ${PALETTE.bgElevated} !important;
+    color: ${PALETTE.textPrimary} !important;
+    border: 1px solid ${PALETTE.border} !important;
+    box-shadow: none !important;
+  }
+  html[data-wd-dark="on"] .FormulaBarContainerGeminiSummarizeButton:hover {
+    background-color: ${PALETTE.bgHover} !important;
+  }
   html[data-wd-dark="on"] #t-name-box-wrapper *,
-  html[data-wd-dark="on"] .waffle-name-box-container * {
+  html[data-wd-dark="on"] .waffle-name-box-container *,
+  html[data-wd-dark="on"] #formula-bar-name-box-wrapper * {
     border-color: ${PALETTE.border} !important;
     box-shadow: none !important;
   }
@@ -1028,6 +1046,20 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
     background-color: ${PALETTE.bgElevated} !important;
     color: ${PALETTE.textPrimary} !important;
     caret-color: ${PALETTE.textPrimary} !important;
+  }
+
+  /* セルのメモ（ノート）・コメント吹き出し */
+  html[data-wd-dark="on"] .cell-note-content,
+  html[data-wd-dark="on"] .waffle-note-editor,
+  html[data-wd-dark="on"] .waffle-note-editor-container,
+  html[data-wd-dark="on"] .waffle-cell-note,
+  html[data-wd-dark="on"] .cell-comment,
+  html[data-wd-dark="on"] .waffle-note-editor textarea,
+  html[data-wd-dark="on"] .cell-note-content textarea {
+    background-color: ${PALETTE.bgElevated} !important;
+    color: ${PALETTE.textPrimary} !important;
+    border-color: ${PALETTE.border} !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55) !important;
   }
 
   /* グリッド周囲・スクロールバー余白・シートタブバー */
@@ -1785,14 +1817,14 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
       patchBrightElement(el, targetBg);
     }
 
-    // Slides / Docs の右側フローティングバー・下部チップ・最下端バーを補完
-    if (service === 'slides' || service === 'docs') {
+    // Slides / Docs / Sheets のフローティングバー・下部チップ・セルメモ吹き出し等を補完
+    if (service === 'slides' || service === 'docs' || service === 'sheets') {
       const floatingRoots = document.querySelectorAll(
         'body > div, #docs-editor-container > div, #workspace-container > div, #speakernotes-workspace, #filmstrip'
       );
       for (const root of floatingRoots) {
         if (root.matches(skipSelector) || root.id === 'docs-chrome' || root.id === 'docs-editor') continue;
-        const nodes = [root, ...root.querySelectorAll('div, button, [role="button"]')];
+        const nodes = [root, ...root.querySelectorAll('div, textarea, button, [role="button"]')];
         for (const el of nodes) {
           if (el.hasAttribute('data-wd-orig-ui-bg') || el.matches(skipSelector)) continue;
           const cs = window.getComputedStyle(el);
