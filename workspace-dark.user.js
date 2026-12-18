@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Workspace Dark & Sheet Row Focus
 // @namespace    https://github.com/takahiro-o8/workspace-dark
-// @version      0.1.6
+// @version      0.1.7
 // @description  Gmail・Google スプレッドシート・ドキュメント・スライドのダークグレーテーマと、スプレッドシート選択行の強調表示
 // @author       takahiro-o8
 // @match        https://mail.google.com/*
@@ -1482,11 +1482,48 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
     background-color: ${PALETTE.bgElevated} !important;
     color: ${PALETTE.textPrimary} !important;
     border-color: ${PALETTE.border} !important;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55) !important;
+  }
+  html[data-wd-dark="on"] [role="menu"] *,
+  html[data-wd-dark="on"] [role="listbox"] *,
+  html[data-wd-dark="on"] .J-M *,
+  html[data-wd-dark="on"] .J-N,
+  html[data-wd-dark="on"] .J-N-Jz,
+  html[data-wd-dark="on"] [role="menuitem"],
+  html[data-wd-dark="on"] [role="menuitemcheckbox"],
+  html[data-wd-dark="on"] [role="menuitemradio"],
+  html[data-wd-dark="on"] [role="option"] {
+    color: ${PALETTE.textPrimary} !important;
+  }
+  html[data-wd-dark="on"] .J-N-JE,
+  html[data-wd-dark="on"] [role="menuitem"][aria-disabled="true"] {
+    opacity: 0.45 !important;
+  }
+  html[data-wd-dark="on"] .J-Kh,
+  html[data-wd-dark="on"] [role="menu"] [role="separator"],
+  html[data-wd-dark="on"] .J-M hr {
+    border-color: ${PALETTE.border} !important;
+    border-top-color: ${PALETTE.border} !important;
+    background-color: ${PALETTE.border} !important;
   }
   html[data-wd-dark="on"] [role="menuitem"]:hover,
+  html[data-wd-dark="on"] [role="menuitemcheckbox"]:hover,
+  html[data-wd-dark="on"] [role="menuitemradio"]:hover,
   html[data-wd-dark="on"] [role="option"]:hover,
   html[data-wd-dark="on"] .J-N-JT {
     background-color: ${PALETTE.bgHover} !important;
+  }
+  html[data-wd-dark="on"] [role="menu"] .J-N-JX,
+  html[data-wd-dark="on"] [role="menu"] .J-N-JX::before,
+  html[data-wd-dark="on"] [role="menu"] .J-N-Jz::before,
+  html[data-wd-dark="on"] [role="menu"] [role="menuitem"]::before,
+  html[data-wd-dark="on"] [role="menu"] svg,
+  html[data-wd-dark="on"] .J-M .J-N-JX,
+  html[data-wd-dark="on"] .J-M .J-N-JX::before,
+  html[data-wd-dark="on"] .J-M .J-N-Jz::before,
+  html[data-wd-dark="on"] .J-M svg {
+    background-color: transparent !important;
+    filter: brightness(0) invert(0.88) !important;
   }
 
   /* アイコン類（背景付きコンテナを避け、アイコン本体のみ明色化） */
@@ -1509,6 +1546,12 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
   html[data-wd-dark="on"] .amJ,
   html[data-wd-dark="on"] .adj,
   html[data-wd-dark="on"] .amF,
+  html[data-wd-dark="on"] .hk img,
+  html[data-wd-dark="on"] .hk svg,
+  html[data-wd-dark="on"] .gK .T-I-J3,
+  html[data-wd-dark="on"] .gK img,
+  html[data-wd-dark="on"] .gK svg,
+  html[data-wd-dark="on"] .ac2::before,
   html[data-wd-dark="on"] tr.zA .oZ-jc.T-Jo:not(.T-Jo-Jp)::before,
   html[data-wd-dark="on"] .G-tF .T-Jo:not(.T-Jo-Jp)::before {
     background-color: transparent !important;
