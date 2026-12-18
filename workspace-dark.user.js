@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Workspace Dark & Sheet Row Focus
 // @namespace    https://github.com/takahiro-o8/workspace-dark
-// @version      0.1.7
+// @version      0.1.8
 // @description  Gmail・Google スプレッドシート・ドキュメント・スライドのダークグレーテーマと、スプレッドシート選択行の強調表示
 // @author       takahiro-o8
 // @match        https://mail.google.com/*
@@ -1514,16 +1514,22 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
     background-color: ${PALETTE.bgHover} !important;
   }
   html[data-wd-dark="on"] [role="menu"] .J-N-JX,
-  html[data-wd-dark="on"] [role="menu"] .J-N-JX::before,
   html[data-wd-dark="on"] [role="menu"] .J-N-Jz::before,
-  html[data-wd-dark="on"] [role="menu"] [role="menuitem"]::before,
   html[data-wd-dark="on"] [role="menu"] svg,
   html[data-wd-dark="on"] .J-M .J-N-JX,
-  html[data-wd-dark="on"] .J-M .J-N-JX::before,
   html[data-wd-dark="on"] .J-M .J-N-Jz::before,
   html[data-wd-dark="on"] .J-M svg {
     background-color: transparent !important;
     filter: brightness(0) invert(0.88) !important;
+    opacity: 0.92 !important;
+  }
+  html[data-wd-dark="on"] [role="menu"] .J-N-JX::before,
+  html[data-wd-dark="on"] [role="menu"] .J-N-JX::after,
+  html[data-wd-dark="on"] .J-M .J-N-JX::before,
+  html[data-wd-dark="on"] .J-M .J-N-JX::after {
+    background-color: transparent !important;
+    filter: none !important;
+    opacity: 1 !important;
   }
 
   /* アイコン類（背景付きコンテナを避け、アイコン本体のみ明色化） */
@@ -1536,7 +1542,7 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
   html[data-wd-dark="on"] header[role="banner"] svg,
   html[data-wd-dark="on"] [role="navigation"] .qj,
   html[data-wd-dark="on"] [role="navigation"] .n6 .J-Ke::before,
-  html[data-wd-dark="on"] [role="navigation"] .aAu::before,
+  html[data-wd-dark="on"] [role="navigation"] .aAu,
   html[data-wd-dark="on"] [role="navigation"] .CL::before,
   html[data-wd-dark="on"] [role="navigation"] .CJ::before,
   html[data-wd-dark="on"] [role="navigation"] svg,
@@ -1552,32 +1558,67 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
   html[data-wd-dark="on"] .gK img,
   html[data-wd-dark="on"] .gK svg,
   html[data-wd-dark="on"] .ac2::before,
-  html[data-wd-dark="on"] tr.zA .oZ-jc.T-Jo:not(.T-Jo-Jp)::before,
-  html[data-wd-dark="on"] .G-tF .T-Jo:not(.T-Jo-Jp)::before {
+  html[data-wd-dark="on"] tr.zA .oZ-x3::before {
     background-color: transparent !important;
     filter: brightness(0) invert(0.86) !important;
   }
-
-  /* 受信トレイ行のホバーアクション（アーカイブ・ゴミ箱・未読/既読・スヌーズ） */
-  html[data-wd-dark="on"] tr.zA ul.bqY li.bqX,
-  html[data-wd-dark="on"] tr.zA .bqX {
-    opacity: 0.9 !important;
+  html[data-wd-dark="on"] [role="navigation"] .aAu::before,
+  html[data-wd-dark="on"] [role="navigation"] .aAu::after {
+    background-color: transparent !important;
+    filter: none !important;
+    opacity: 1 !important;
   }
-  html[data-wd-dark="on"] tr.zA ul.bqY li.bqX::before,
-  html[data-wd-dark="on"] tr.zA .bqX::before {
+
+  /* メール行＆ツールバーのチェックボックス（未選択・選択済みともに本体1回反転） */
+  html[data-wd-dark="on"] tr.zA .oZ-jc.T-Jo,
+  html[data-wd-dark="on"] .G-tF .T-Jo,
+  html[data-wd-dark="on"] tr.zA [role="checkbox"],
+  html[data-wd-dark="on"] .G-tF [role="checkbox"] {
     background-color: transparent !important;
     filter: brightness(0) invert(0.88) !important;
-    opacity: 0.92 !important;
+    opacity: 0.9 !important;
+  }
+  html[data-wd-dark="on"] tr.zA .oZ-jc.T-Jo::before,
+  html[data-wd-dark="on"] tr.zA .oZ-jc.T-Jo::after,
+  html[data-wd-dark="on"] .G-tF .T-Jo::before,
+  html[data-wd-dark="on"] .G-tF .T-Jo::after,
+  html[data-wd-dark="on"] tr.zA [role="checkbox"]::before,
+  html[data-wd-dark="on"] tr.zA [role="checkbox"]::after,
+  html[data-wd-dark="on"] .G-tF [role="checkbox"]::before,
+  html[data-wd-dark="on"] .G-tF [role="checkbox"]::after {
+    background-color: transparent !important;
+    filter: none !important;
+    opacity: 1 !important;
+  }
+
+  /* 受信トレイ行のホバーアクション（アーカイブ・ゴミ箱・未読/既読・スヌーズ：本体にアイコン画像があるため本体を1回反転） */
+  html[data-wd-dark="on"] tr.zA ul.bqY li.bqX,
+  html[data-wd-dark="on"] tr.zA .bqX {
+    background-color: transparent !important;
+    filter: brightness(0) invert(0.90) !important;
+    opacity: 0.88 !important;
+  }
+  html[data-wd-dark="on"] tr.zA ul.bqY li.bqX::before,
+  html[data-wd-dark="on"] tr.zA ul.bqY li.bqX::after,
+  html[data-wd-dark="on"] tr.zA .bqX::before,
+  html[data-wd-dark="on"] tr.zA .bqX::after {
+    background-color: transparent !important;
+    filter: none !important;
+    opacity: 1 !important;
   }
   html[data-wd-dark="on"] tr.zA ul.bqY li.bqX:hover,
   html[data-wd-dark="on"] tr.zA .bqX:hover {
-    background-color: rgba(255, 255, 255, 0.10) !important;
+    background-color: rgba(0, 0, 0, 0.14) !important;
     border-radius: 50% !important;
+    filter: brightness(0) invert(1) !important;
     opacity: 1 !important;
   }
   html[data-wd-dark="on"] tr.zA ul.bqY li.bqX:hover::before,
-  html[data-wd-dark="on"] tr.zA .bqX:hover::before {
-    filter: brightness(0) invert(1) !important;
+  html[data-wd-dark="on"] tr.zA ul.bqY li.bqX:hover::after,
+  html[data-wd-dark="on"] tr.zA .bqX:hover::before,
+  html[data-wd-dark="on"] tr.zA .bqX:hover::after {
+    background-color: transparent !important;
+    filter: none !important;
     opacity: 1 !important;
   }
 
