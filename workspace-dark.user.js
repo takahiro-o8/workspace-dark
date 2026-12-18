@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Workspace Dark & Sheet Row Focus
 // @namespace    https://github.com/takahiro-o8/workspace-dark
-// @version      0.1.2
+// @version      0.1.3
 // @description  Gmail・Google スプレッドシート・ドキュメント・スライドのダークグレーテーマと、スプレッドシート選択行の強調表示
 // @author       takahiro-o8
 // @match        https://mail.google.com/*
@@ -901,6 +901,10 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
   html[data-wd-dark="on"] .companion-collapser-button-container svg,
   html[data-wd-dark="on"] #docs-header .docs-icon-img,
   html[data-wd-dark="on"] #docs-titlebar-share-client-button svg,
+  html[data-wd-dark="on"] #docs-titlebar-share-client-button .docs-icon-img,
+  html[data-wd-dark="on"] .docs-titlebar-share-client-button svg,
+  html[data-wd-dark="on"] .docs-titlebar-share-client-button .docs-icon-img,
+  html[data-wd-dark="on"] .docs-titlebar-buttons .docs-icon-img,
   html[data-wd-dark="on"] #docs-toolbar-wrapper .ita-kd-img,
   html[data-wd-dark="on"] #docs-toolbar-wrapper .ita-kd-icon-button span {
     filter: brightness(0) invert(0.88) !important;
@@ -988,6 +992,12 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
     background-color: ${PALETTE.bgSurface} !important;
     color: ${PALETTE.textPrimary} !important;
     border-color: ${PALETTE.border} !important;
+    box-shadow: none !important;
+  }
+  html[data-wd-dark="on"] #t-name-box-wrapper *,
+  html[data-wd-dark="on"] .waffle-name-box-container * {
+    border-color: ${PALETTE.border} !important;
+    box-shadow: none !important;
   }
   html[data-wd-dark="on"] #t-name-box-wrapper input {
     background-color: ${PALETTE.bgElevated} !important;
@@ -1023,6 +1033,12 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
     background-color: ${PALETTE.bgSurface} !important;
     color: ${PALETTE.textPrimary} !important;
     border-color: ${PALETTE.border} !important;
+    color-scheme: dark !important;
+  }
+  html[data-wd-dark="on"] .native-scrollbar,
+  html[data-wd-dark="on"] .native-scrollbar > div {
+    background-color: ${PALETTE.bgBase} !important;
+    color-scheme: dark !important;
   }
   html[data-wd-dark="on"] .docs-sheet-tab {
     background-color: ${PALETTE.bgSurface} !important;
@@ -1720,11 +1736,11 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
     let candidates;
     if (service === 'gmail') {
       candidates = document.querySelectorAll(
-        '[role="main"] div, [role="main"] section, [role="main"] button, [role="main"] [role="button"], [role="main"] span, .M9, .M9 *, .aoP, .aoP *, .ip.iq, .ip.iq *, .gA.gt, .gA.gt *, [role="dialog"] *'
+        '[role="main"] div, [role="main"] section, [role="main"] button, [role="main"] [role="button"], [role="main"] span, [role="main"] a, .M9, .M9 *, .aoP, .aoP *, .ip.iq, .ip.iq *, .gA.gt, .gA.gt *, [role="dialog"] *'
       );
     } else {
       candidates = document.querySelectorAll(
-        '#docs-chrome button, #docs-chrome [role="button"], #docs-chrome [role="combobox"], #docs-chrome [role="listbox"], #docs-chrome [role="toolbar"] *, #formula-bar *, #waffle-grid-container > div, #docs-editor-container button, #docs-editor-container [role="button"], #docs-editor-container [role="toolbar"], #docs-editor-container [role="toolbar"] *, #docs-editor-container [role="region"], #docs-editor-container [role="complementary"], .companion-collapser-button-container, .companion-collapser-button-container *, .docs-companion-app-switcher-container, .docs-companion-app-switcher-container *, #t-name-box-wrapper *, .left-sidebar-container *'
+        '#docs-chrome button, #docs-chrome [role="button"], #docs-chrome [role="combobox"], #docs-chrome [role="listbox"], #docs-chrome [role="toolbar"] *, #formula-bar *, #formula-bar-wrapper *, #waffle-grid-container > div, #waffle-grid-container .native-scrollbar, #waffle-grid-container .native-scrollbar *, #docs-editor-container button, #docs-editor-container [role="button"], #docs-editor-container [role="toolbar"], #docs-editor-container [role="toolbar"] *, #docs-editor-container [role="region"], #docs-editor-container [role="complementary"], .companion-collapser-button-container, .companion-collapser-button-container *, .docs-companion-app-switcher-container, .docs-companion-app-switcher-container *, #t-name-box-wrapper *, .left-sidebar-container *'
       );
     }
 
@@ -1738,7 +1754,12 @@ html:not([data-wd-dark="on"]) #wd-sheet-col-highlight {
       if (!isBrightSurfaceColor(cs.backgroundColor)) continue;
 
       const insideToolbar = service !== 'gmail' && Boolean(el.closest('#docs-toolbar-wrapper'));
-      patchBrightElement(el, insideToolbar ? 'transparent' : PALETTE.bgElevated);
+      const targetBg = insideToolbar
+        ? 'transparent'
+        : service === 'gmail' && el.tagName === 'A'
+          ? PALETTE.bgSurface
+          : PALETTE.bgElevated;
+      patchBrightElement(el, targetBg);
     }
 
     // Slides / Docs の右側フローティングバー・下部チップ・最下端バーを補完
